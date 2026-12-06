@@ -1,0 +1,31 @@
+{
+  "brainstorm": {
+    "egm-design": {},
+    "egm-codebase-details": {},
+    "egm-zoom-out": {},
+    "egm-comprehension": {},
+    "egm-implementation-readiness": {},
+    "egm-structural": {},
+    "egm-inventive-catalyst": {}
+  },
+  "review-5": {
+    "egm-zoom-out": {"standard": "zoom-out-standard"},
+    "egm-inventive-catalyst": {}
+  },
+  "review-6": {
+    "egm-comprehension": {}
+  },
+  "review-7": {
+    "egm-design": {"standard": "feature-spec-standard"},
+    "egm-structural": {"standard": "feature-spec-standard"},
+    "egm-style": {}
+  },
+  "review-8": {
+    "egm-zoom-out": {"standard": "zoom-out-standard", "reports": ["zoom_out_report.md"]}
+  },
+  "review-9": {
+    "egm-implementation-readiness": {"standard": "implementation-readiness-standard"},
+    "egm-codebase-details": {"standard": "implementation-readiness-standard"},
+    "egm-style": {}
+  }
+}
