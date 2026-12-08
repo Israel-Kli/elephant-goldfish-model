@@ -41,6 +41,11 @@ async function fixture() {
       await session.context({ ...parent, messages: [{ role: "user", content }] })
     },
     write: (name) => tool["execute.before"]({ ...parent, tool: name }),
+    // Both hooks start before either settles, as for parallel tool calls in one model turn.
+    parallel(id, prompt = "EGM required reads:") {
+      const dispatch = tool["execute.before"]({ ...parent, id, tool: "subagent", input: { agent: "reviewer", prompt } })
+      return [dispatch, tool["execute.before"]({ ...parent, tool: "write" })]
+    },
   }
 }
 
@@ -75,4 +80,20 @@ test("a dispatch that does not return a running reviewer is incomplete", async (
   const result = await guard.start("a", "completed")
   assert.match(result.content[0].text, /^EGM: incomplete review\. reviewer did not start as a background reviewer/)
   await assert.rejects(guard.write("write"), /reviewer is incomplete/)
+})
+
+test("a write sent in parallel with a dispatch is held", async () => {
+  const guard = await fixture()
+  const [dispatch, write] = guard.parallel("a")
+  await assert.rejects(write, /reviewer is running/)
+  await dispatch
+})
+
+test("a rejected dispatch leaves no hold", async () => {
+  const guard = await fixture()
+  const [dispatch, write] = guard.parallel("a", "EGM required reads:\n- /nonexistent/egm-required.md")
+  await assert.rejects(dispatch, /required read is missing/)
+  // The parallel write was held while the dispatch was being checked.
+  await assert.rejects(write, /reviewer is running/)
+  await guard.write("write")
 })
